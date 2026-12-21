@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,18 +40,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.hallmate.R
 import com.example.hallmate.repo.UserRepoImpl
 import com.example.hallmate.viewmodel.UserViewModel
 
@@ -66,12 +68,12 @@ class LoginActivity : ComponentActivity() {
 @Composable
 fun LoginBody() {
 
-    var email by remember() { mutableStateOf("") }
-    var password by remember() { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
 
-    var visibility by remember() { mutableStateOf(true) }
+    var visibility by remember { mutableStateOf(true) }
 
-    var selectedRole by remember() { mutableStateOf("Customer") }
+    var selectedRole by remember { mutableStateOf("Customer") }
 
     val userViewModel = remember { UserViewModel(UserRepoImpl()) }
 
@@ -94,13 +96,12 @@ fun LoginBody() {
                 .padding(horizontal = 15.dp, vertical = 15.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFF5A623)
-                ),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.size(28.dp)
-            ) {}
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFFF5A623))
+            )
             Spacer(modifier = Modifier.width(10.dp))
             Text(
                 "HallMate", style = TextStyle(
@@ -235,13 +236,7 @@ fun LoginBody() {
                     visibility = !visibility
                 }) {
                     Icon(
-                        painterResource(
-                            if (visibility) {
-                                R.drawable.baseline_visibility_24
-                            } else {
-                                R.drawable.baseline_visibility_off_24
-                            }
-                        ),
+                        imageVector = if (visibility) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                         contentDescription = null,
                         tint = Color.Gray
                     )
@@ -290,11 +285,9 @@ fun LoginBody() {
                 userViewModel.login(email, password) { success, message ->
                     if (success) {
                         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                        //navigate to dashboard
                         val intent = Intent(context, DashboardActivity::class.java)
                         activity?.startActivity(intent)
                         activity?.finish()
-
                     } else {
                         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     }
@@ -315,7 +308,7 @@ fun LoginBody() {
             Text("New here?", color = Color.Gray)
             TextButton(onClick = {
                 val intent = Intent(context, RegistrationActivity::class.java)
-                activity?.startActivity(intent);
+                activity?.startActivity(intent)
             }) {
                 Text("Create an account", color = Color(0xFF6E8BE6))
             }
