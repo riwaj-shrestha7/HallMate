@@ -1,4 +1,4 @@
-package com.example.hallmate
+package com.example.hallmate.viewmodel
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
