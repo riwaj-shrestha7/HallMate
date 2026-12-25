@@ -58,14 +58,19 @@ fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> 
         Button(
             modifier = Modifier.fillMaxWidth(),
             onClick = {
-                val count = guests.toIntOrNull()
+                val eTrim = event.trim()
+                val dTrim = date.trim()
+                val tTrim = time.trim()
+                val gTrim = guests.trim()
+                val pTrim = phone.trim()
+                val count = gTrim.toIntOrNull()
                 error = when {
-                    event.isBlank() || date.isBlank() || time.isBlank() -> "Enter event, date and time."
+                    eTrim.isBlank() || dTrim.isBlank() || tTrim.isBlank() -> "Enter event, date and time."
                     count == null || count !in 1..hall.guests -> "Guests must be 1 to ${hall.guests}."
-                    phone.filter { it.isDigit() }.length < 10 -> "Enter a valid phone number."
+                    pTrim.filter { it.isDigit() }.length < 10 -> "Enter a valid phone number."
                     else -> ""
                 }
-                if (error.isEmpty()) onSubmit(event, date)
+                if (error.isEmpty()) onSubmit(eTrim, dTrim)
             }
         ) { Text("Submit booking request") }
     }
