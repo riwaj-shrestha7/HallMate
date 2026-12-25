@@ -1,12 +1,17 @@
 package com.example.hallmate.view
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.example.hallmate.model.Hall
 
 @Composable
@@ -28,6 +33,15 @@ fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> 
     Page("Request a booking") {
         Text("${hall.name} • ${hall.price}")
         Field(event, "Event type") { event = it }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Wedding", "Birthday", "Reception", "Corporate", "Family event").forEach { type ->
+                FilterChip(
+                    selected = event == type,
+                    onClick = { event = type },
+                    label = { Text(type) }
+                )
+            }
+        }
         Field(date, "Event date") { date = it }
         Field(time, "Start time") { time = it }
         Field(guests, "Expected guests", KeyboardType.Number) { guests = it }
