@@ -14,7 +14,30 @@ import com.example.hallmate.model.Booking
 @Composable
 fun MyBookingsScreen(bookings: List<Booking>, onCancel: ((Booking) -> Unit)? = null) {
     var filter by rememberSaveable { mutableStateOf("All") }
+    var bookingToCancel by remember { mutableStateOf<Booking?>(null) }
     val filteredBookings = bookings.filter { filter == "All" || it.status == filter }
+
+    if (bookingToCancel != null) {
+        AlertDialog(
+            onDismissRequest = { bookingToCancel = null },
+            title = { Text("Cancel booking?") },
+            text = { Text("Are you sure you want to cancel your booking for ${bookingToCancel?.hall}?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    bookingToCancel?.let { onCancel?.invoke(it) }
+                    bookingToCancel = null
+                }) {
+                    Text("Yes, cancel")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { bookingToCancel = null }) {
+                    Text("No, keep it")
+                }
+            }
+        )
+    }
+
     Page("My bookings") {
         Row(Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -38,7 +61,7 @@ fun MyBookingsScreen(bookings: List<Booking>, onCancel: ((Booking) -> Unit)? = n
                     Text("Booking ID: ${booking.id}")
                     if (booking.status == "Pending") {
                         Spacer(Modifier.height(8.dp))
-                        OutlinedButton(onClick = { onCancel?.invoke(booking) }) {
+                        OutlinedButton(onClick = { bookingToCancel = booking }) {
                             Text("Cancel booking")
                         }
                     }
