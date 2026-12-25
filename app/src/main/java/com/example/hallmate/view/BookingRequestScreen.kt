@@ -26,8 +26,14 @@ fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> 
 
     @Composable
     fun Field(value: String, label: String, type: KeyboardType = KeyboardType.Text, onChange: (String) -> Unit) {
-        OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), label = { Text(label) },
-            keyboardOptions = KeyboardOptions(keyboardType = type))
+        OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text(label) },
+            keyboardOptions = KeyboardOptions(keyboardType = type)
+        )
     }
 
     Page("Request a booking") {
