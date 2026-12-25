@@ -18,6 +18,7 @@ fun SearchScreen(onHall: (Hall) -> Unit) {
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
             label = { Text("Search by hall or location") })
         Text("${results.size} results")
+        if (results.isEmpty()) Text("No halls match your search.")
         results.forEach { hall -> HallCard(hall) { onHall(hall) } }
     }
 }
