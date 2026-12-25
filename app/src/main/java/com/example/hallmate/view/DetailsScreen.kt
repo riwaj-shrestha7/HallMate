@@ -7,8 +7,11 @@ import androidx.compose.ui.Modifier
 import com.example.hallmate.model.Hall
 
 @Composable
-fun DetailsScreen(hall: Hall, onBook: () -> Unit) {
+fun DetailsScreen(hall: Hall, onBack: (() -> Unit)? = null, onBook: () -> Unit) {
     Page("Hall details") {
+        if (onBack != null) {
+            TextButton(onClick = onBack) { Text("← Back") }
+        }
         Photo()
         Text(hall.name)
         Text("${hall.city}, Nepal • Up to ${hall.guests} guests")

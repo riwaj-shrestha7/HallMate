@@ -36,7 +36,7 @@ fun HallMateApp() {
                 when (screen) {
                     "Home" -> DashboardScreen(open) { screen = "Book Hall" }
                     "Book Hall" -> SearchScreen(open)
-                    "Details" -> DetailsScreen(hall) { screen = "Request" }
+                    "Details" -> DetailsScreen(hall, onBack = { screen = "Home" }) { screen = "Request" }
                     "Request" -> BookingRequestScreen(hall) { event, date ->
                         val id = "HM-%05d".format(124 + bookings.size)
                         bookings.add(Booking(id, hall.name, event, date, "Pending"))
