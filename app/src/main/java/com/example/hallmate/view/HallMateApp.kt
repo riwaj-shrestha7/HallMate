@@ -41,7 +41,7 @@ fun HallMateApp() {
                         bookings.add(Booking(id, hall.name, event, date, "Pending"))
                         screen = "Bookings"
                     }
-                    "Bookings" -> MyBookingsScreen(bookings)
+                    "Bookings" -> MyBookingsScreen(bookings, onCancel = { bookings.remove(it) })
                     else -> Page(screen) { Text("Coming soon") }
                 }
             }

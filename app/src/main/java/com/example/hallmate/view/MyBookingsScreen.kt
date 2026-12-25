@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.example.hallmate.model.Booking
 
 @Composable
-fun MyBookingsScreen(bookings: List<Booking>) {
+fun MyBookingsScreen(bookings: List<Booking>, onCancel: ((Booking) -> Unit)? = null) {
     var filter by rememberSaveable { mutableStateOf("All") }
     val filteredBookings = bookings.filter { filter == "All" || it.status == filter }
     Page("My bookings") {
@@ -24,18 +24,24 @@ fun MyBookingsScreen(bookings: List<Booking>) {
         }
         Text("${filteredBookings.size} bookings")
         if (filteredBookings.isEmpty()) Text("No bookings here yet.")
-        filteredBookings.forEach {
-            val statusColor = when (it.status) {
+        filteredBookings.forEach { booking ->
+            val statusColor = when (booking.status) {
                 "Approved" -> Color(0xFF2E7D32)
                 "Rejected" -> Color(0xFFC62828)
                 else -> Orange
             }
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
-                    Text(it.hall)
-                    Text("${it.event} • ${it.date}")
-                    Text(it.status, color = statusColor)
-                    Text("Booking ID: ${it.id}")
+                    Text(booking.hall)
+                    Text("${booking.event} • ${booking.date}")
+                    Text(booking.status, color = statusColor)
+                    Text("Booking ID: ${booking.id}")
+                    if (booking.status == "Pending") {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = { onCancel?.invoke(booking) }) {
+                            Text("Cancel booking")
+                        }
+                    }
                 }
             }
         }
