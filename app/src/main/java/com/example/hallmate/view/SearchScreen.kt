@@ -20,7 +20,10 @@ fun SearchScreen(onHall: (Hall) -> Unit) {
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            label = { Text("Search by hall or location") }
+            label = { Text("Search by hall or location") },
+            trailingIcon = if (query.isNotEmpty()) {
+                { TextButton(onClick = { query = "" }) { Text("Clear") } }
+            } else null
         )
         Text("${results.size} results")
         if (results.isEmpty()) Text("No halls match your search.")
