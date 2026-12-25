@@ -1,10 +1,15 @@
 package com.example.hallmate.view
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.example.hallmate.model.Hall
 import com.example.hallmate.model.sampleHalls
 
@@ -12,9 +17,11 @@ import com.example.hallmate.model.sampleHalls
 fun SearchScreen(onHall: (Hall) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var sortByPrice by rememberSaveable { mutableStateOf(false) }
+    var min300Guests by rememberSaveable { mutableStateOf(false) }
 
-    val filtered = sampleHalls.filter {
-        it.name.contains(query, true) || it.city.contains(query, true)
+    val filtered = sampleHalls.filter { hall ->
+        (hall.name.contains(query, true) || hall.city.contains(query, true)) &&
+                (!min300Guests || hall.guests >= 300)
     }
 
     val results = if (sortByPrice) {
@@ -35,11 +42,21 @@ fun SearchScreen(onHall: (Hall) -> Unit) {
             } else null
         )
 
-        FilterChip(
-            selected = sortByPrice,
-            onClick = { sortByPrice = !sortByPrice },
-            label = { Text("Sort by price: Low to High") }
-        )
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = sortByPrice,
+                onClick = { sortByPrice = !sortByPrice },
+                label = { Text("Price: Low to High") }
+            )
+            FilterChip(
+                selected = min300Guests,
+                onClick = { min300Guests = !min300Guests },
+                label = { Text("300+ guests") }
+            )
+        }
 
         Text("${results.size} results")
         if (results.isEmpty()) Text("No halls match your search.")
