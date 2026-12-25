@@ -18,10 +18,14 @@ fun SearchScreen(onHall: (Hall) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var sortByPrice by rememberSaveable { mutableStateOf(false) }
     var min300Guests by rememberSaveable { mutableStateOf(false) }
+    var selectedCity by rememberSaveable { mutableStateOf("All") }
+
+    val cities = remember { listOf("All") + sampleHalls.map { it.city }.distinct() }
 
     val filtered = sampleHalls.filter { hall ->
         (hall.name.contains(query, true) || hall.city.contains(query, true)) &&
-                (!min300Guests || hall.guests >= 300)
+                (!min300Guests || hall.guests >= 300) &&
+                (selectedCity == "All" || hall.city.equals(selectedCity, true))
     }
 
     val results = if (sortByPrice) {
@@ -56,6 +60,13 @@ fun SearchScreen(onHall: (Hall) -> Unit) {
                 onClick = { min300Guests = !min300Guests },
                 label = { Text("300+ guests") }
             )
+            cities.forEach { city ->
+                FilterChip(
+                    selected = selectedCity == city,
+                    onClick = { selectedCity = city },
+                    label = { Text(city) }
+                )
+            }
         }
 
         Text("${results.size} results")
