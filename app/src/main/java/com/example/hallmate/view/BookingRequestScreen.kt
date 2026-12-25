@@ -35,7 +35,10 @@ fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> 
     ) {
         OutlinedTextField(
             value = value,
-            onValueChange = onChange,
+            onValueChange = {
+                error = ""
+                onChange(it)
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = singleLine,
             minLines = minLines,
@@ -51,7 +54,10 @@ fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> 
             listOf("Wedding", "Birthday", "Reception", "Corporate", "Family event").forEach { type ->
                 FilterChip(
                     selected = event == type,
-                    onClick = { event = type },
+                    onClick = {
+                        error = ""
+                        event = type
+                    },
                     label = { Text(type) }
                 )
             }
