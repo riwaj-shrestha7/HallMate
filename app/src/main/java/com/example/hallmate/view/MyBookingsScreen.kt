@@ -20,6 +20,7 @@ fun MyBookingsScreen(bookings: List<Booking>) {
                 FilterChip(filter == it, { filter = it }, { Text(it) })
             }
         }
+        if (bookings.none { filter == "All" || it.status == filter }) Text("No bookings here yet.")
         bookings.filter { filter == "All" || it.status == filter }.forEach {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
