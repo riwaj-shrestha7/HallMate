@@ -12,6 +12,7 @@ import com.example.hallmate.model.*
 fun HallMateApp() {
     var screen by rememberSaveable { mutableStateOf("Home") }
     var hallIndex by rememberSaveable { mutableStateOf(0) }
+    var confirmationMsg by rememberSaveable { mutableStateOf<String?>(null) }
     // Kept in memory only: resets when the screen is recreated
     val bookings = remember { mutableStateListOf<Booking>().apply { addAll(sampleBookings) } }
     val hall = sampleHalls[hallIndex]
@@ -39,9 +40,15 @@ fun HallMateApp() {
                     "Request" -> BookingRequestScreen(hall) { event, date ->
                         val id = "HM-%05d".format(124 + bookings.size)
                         bookings.add(Booking(id, hall.name, event, date, "Pending"))
+                        confirmationMsg = "Booking request submitted successfully!"
                         screen = "Bookings"
                     }
-                    "Bookings" -> MyBookingsScreen(bookings, onCancel = { bookings.remove(it) })
+                    "Bookings" -> MyBookingsScreen(
+                        bookings = bookings,
+                        confirmationMessage = confirmationMsg,
+                        onDismissConfirmation = { confirmationMsg = null },
+                        onCancel = { bookings.remove(it) }
+                    )
                     else -> Page(screen) { Text("Coming soon") }
                 }
             }

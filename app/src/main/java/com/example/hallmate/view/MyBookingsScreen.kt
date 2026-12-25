@@ -6,13 +6,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.hallmate.model.Booking
 
 @Composable
-fun MyBookingsScreen(bookings: List<Booking>, onCancel: ((Booking) -> Unit)? = null) {
+fun MyBookingsScreen(
+    bookings: List<Booking>,
+    confirmationMessage: String? = null,
+    onDismissConfirmation: (() -> Unit)? = null,
+    onCancel: ((Booking) -> Unit)? = null
+) {
     var filter by rememberSaveable { mutableStateOf("All") }
     var bookingToCancel by remember { mutableStateOf<Booking?>(null) }
     val filteredBookings = bookings.reversed().filter { filter == "All" || it.status == filter }
@@ -39,6 +45,23 @@ fun MyBookingsScreen(bookings: List<Booking>, onCancel: ((Booking) -> Unit)? = n
     }
 
     Page("My bookings") {
+        if (!confirmationMessage.isNullOrEmpty()) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(confirmationMessage, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { onDismissConfirmation?.invoke() }) {
+                        Text("OK")
+                    }
+                }
+            }
+        }
         Row(Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("All", "Pending", "Approved", "Rejected").forEach {
