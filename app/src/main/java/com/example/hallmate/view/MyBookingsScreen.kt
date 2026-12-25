@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.hallmate.model.Booking
 
@@ -24,11 +25,16 @@ fun MyBookingsScreen(bookings: List<Booking>) {
         Text("${filteredBookings.size} bookings")
         if (filteredBookings.isEmpty()) Text("No bookings here yet.")
         filteredBookings.forEach {
+            val statusColor = when (it.status) {
+                "Approved" -> Color(0xFF2E7D32)
+                "Rejected" -> Color(0xFFC62828)
+                else -> Orange
+            }
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
                     Text(it.hall)
                     Text("${it.event} • ${it.date}")
-                    Text(it.status, color = Orange)
+                    Text(it.status, color = statusColor)
                     Text("Booking ID: ${it.id}")
                 }
             }
