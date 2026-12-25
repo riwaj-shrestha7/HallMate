@@ -49,7 +49,7 @@ fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> 
             }
         }
         Field(date, "Event date (e.g. 18 Jan 2027)") { date = it }
-        Field(time, "Start time") { time = it }
+        Field(time, "Start time (e.g. 5:00 PM)") { time = it }
         Field(guests, "Expected guests", KeyboardType.Number) { guests = it }
         Field(phone, "Contact number", KeyboardType.Phone) { phone = it }
         Field(notes, "Additional requirements") { notes = it }
