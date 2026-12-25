@@ -15,7 +15,7 @@ import com.example.hallmate.model.Booking
 fun MyBookingsScreen(bookings: List<Booking>, onCancel: ((Booking) -> Unit)? = null) {
     var filter by rememberSaveable { mutableStateOf("All") }
     var bookingToCancel by remember { mutableStateOf<Booking?>(null) }
-    val filteredBookings = bookings.filter { filter == "All" || it.status == filter }
+    val filteredBookings = bookings.reversed().filter { filter == "All" || it.status == filter }
 
     if (bookingToCancel != null) {
         AlertDialog(
