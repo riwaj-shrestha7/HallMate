@@ -16,6 +16,7 @@ fun DetailsScreen(hall: Hall, onBack: (() -> Unit)? = null, onBook: () -> Unit) 
         Text(hall.name)
         Text("${hall.city}, Nepal • Up to ${hall.guests} guests")
         Text("${hall.price} starting price / event", color = Orange)
+        Text("Amenities: Parking available • Catering available")
         Text("A spacious venue for weddings, receptions and family celebrations.")
         // Button is below the text, so it cannot cover it
         Text("Availability is confirmed by the hall coordinator.")
