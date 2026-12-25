@@ -58,7 +58,7 @@ fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> 
         }
         Field(date, "Event date (e.g. 18 Jan 2027)") { date = it }
         Field(time, "Start time (e.g. 5:00 PM)") { time = it }
-        Field(guests, "Expected guests", KeyboardType.Number) { guests = it }
+        Field(guests, "Expected guests", KeyboardType.Number) { guests = it.filter { c -> c.isDigit() } }
         Field(phone, "Contact number", KeyboardType.Phone) { phone = it }
         Field(notes, "Additional requirements", singleLine = false, minLines = 3) { notes = it }
         Text("No payment is taken at this stage.")
