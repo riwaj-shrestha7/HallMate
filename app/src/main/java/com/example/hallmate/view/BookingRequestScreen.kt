@@ -1,10 +1,12 @@
 package com.example.hallmate.view
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import com.example.hallmate.model.Hall
 
 @Composable
@@ -18,8 +20,9 @@ fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> 
     var error by rememberSaveable { mutableStateOf("") }
 
     @Composable
-    fun Field(value: String, label: String, onChange: (String) -> Unit) {
-        OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), label = { Text(label) })
+    fun Field(value: String, label: String, type: KeyboardType = KeyboardType.Text, onChange: (String) -> Unit) {
+        OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), label = { Text(label) },
+            keyboardOptions = KeyboardOptions(keyboardType = type))
     }
 
     Page("Request a booking") {
@@ -27,8 +30,8 @@ fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> 
         Field(event, "Event type") { event = it }
         Field(date, "Event date") { date = it }
         Field(time, "Start time") { time = it }
-        Field(guests, "Expected guests") { guests = it }
-        Field(phone, "Contact number") { phone = it }
+        Field(guests, "Expected guests", KeyboardType.Number) { guests = it }
+        Field(phone, "Contact number", KeyboardType.Phone) { phone = it }
         Field(notes, "Additional requirements") { notes = it }
         Text("No payment is taken at this stage.")
         if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
