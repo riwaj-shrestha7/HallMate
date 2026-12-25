@@ -15,8 +15,13 @@ fun SearchScreen(onHall: (Hall) -> Unit) {
         it.name.contains(query, true) || it.city.contains(query, true)
     }
     Page("Book a hall") {
-        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
-            label = { Text("Search by hall or location") })
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("Search by hall or location") }
+        )
         Text("${results.size} results")
         if (results.isEmpty()) Text("No halls match your search.")
         results.forEach { hall -> HallCard(hall) { onHall(hall) } }
