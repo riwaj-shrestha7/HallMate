@@ -25,12 +25,20 @@ fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> 
     var error by rememberSaveable { mutableStateOf("") }
 
     @Composable
-    fun Field(value: String, label: String, type: KeyboardType = KeyboardType.Text, onChange: (String) -> Unit) {
+    fun Field(
+        value: String,
+        label: String,
+        type: KeyboardType = KeyboardType.Text,
+        singleLine: Boolean = true,
+        minLines: Int = 1,
+        onChange: (String) -> Unit
+    ) {
         OutlinedTextField(
             value = value,
             onValueChange = onChange,
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
+            singleLine = singleLine,
+            minLines = minLines,
             label = { Text(label) },
             keyboardOptions = KeyboardOptions(keyboardType = type)
         )
@@ -52,7 +60,7 @@ fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> 
         Field(time, "Start time (e.g. 5:00 PM)") { time = it }
         Field(guests, "Expected guests", KeyboardType.Number) { guests = it }
         Field(phone, "Contact number", KeyboardType.Phone) { phone = it }
-        Field(notes, "Additional requirements") { notes = it }
+        Field(notes, "Additional requirements", singleLine = false, minLines = 3) { notes = it }
         Text("No payment is taken at this stage.")
         if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
         Button(
