@@ -1,0 +1,49 @@
+package com.example.hallmate.view
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import com.example.hallmate.model.Hall
+
+@Composable
+fun BookingRequestScreen(hall: Hall, onSubmit: (event: String, date: String) -> Unit) {
+    var event by rememberSaveable { mutableStateOf("") }
+    var date by rememberSaveable { mutableStateOf("") }
+    var time by rememberSaveable { mutableStateOf("") }
+    var guests by rememberSaveable { mutableStateOf("") }
+    var phone by rememberSaveable { mutableStateOf("") }
+    var notes by rememberSaveable { mutableStateOf("") }
+    var error by rememberSaveable { mutableStateOf("") }
+
+    @Composable
+    fun Field(value: String, label: String, onChange: (String) -> Unit) {
+        OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), label = { Text(label) })
+    }
+
+    Page("Request a booking") {
+        Text("${hall.name} • ${hall.price}")
+        Field(event, "Event type") { event = it }
+        Field(date, "Event date") { date = it }
+        Field(time, "Start time") { time = it }
+        Field(guests, "Expected guests") { guests = it }
+        Field(phone, "Contact number") { phone = it }
+        Field(notes, "Additional requirements") { notes = it }
+        Text("No payment is taken at this stage.")
+        if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                val count = guests.toIntOrNull()
+                error = when {
+                    event.isBlank() || date.isBlank() || time.isBlank() -> "Enter event, date and time."
+                    count == null || count !in 1..hall.guests -> "Guests must be 1 to ${hall.guests}."
+                    phone.filter { it.isDigit() }.length < 10 -> "Enter a valid phone number."
+                    else -> ""
+                }
+                if (error.isEmpty()) onSubmit(event, date)
+            }
+        ) { Text("Submit booking request") }
+    }
+}
