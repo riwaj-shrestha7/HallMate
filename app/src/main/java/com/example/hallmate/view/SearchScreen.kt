@@ -1,0 +1,23 @@
+package com.example.hallmate.view
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import com.example.hallmate.model.Hall
+import com.example.hallmate.model.sampleHalls
+
+@Composable
+fun SearchScreen(onHall: (Hall) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val results = sampleHalls.filter {
+        it.name.contains(query, true) || it.city.contains(query, true)
+    }
+    Page("Book a hall") {
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
+            label = { Text("Search by hall or location") })
+        Text("${results.size} results")
+        results.forEach { hall -> HallCard(hall) { onHall(hall) } }
+    }
+}
