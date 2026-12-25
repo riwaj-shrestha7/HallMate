@@ -13,6 +13,7 @@ import com.example.hallmate.model.Booking
 @Composable
 fun MyBookingsScreen(bookings: List<Booking>) {
     var filter by rememberSaveable { mutableStateOf("All") }
+    val filteredBookings = bookings.filter { filter == "All" || it.status == filter }
     Page("My bookings") {
         Row(Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -20,8 +21,9 @@ fun MyBookingsScreen(bookings: List<Booking>) {
                 FilterChip(filter == it, { filter = it }, { Text(it) })
             }
         }
-        if (bookings.none { filter == "All" || it.status == filter }) Text("No bookings here yet.")
-        bookings.filter { filter == "All" || it.status == filter }.forEach {
+        Text("${filteredBookings.size} bookings")
+        if (filteredBookings.isEmpty()) Text("No bookings here yet.")
+        filteredBookings.forEach {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
                     Text(it.hall)
