@@ -66,7 +66,7 @@ private val FieldBorder = Color(0xFF263354)
 private val TextPrimary = Color(0xFFFFFFFF)
 private val TextMuted = Color(0xFF7C8AB0)
 private val Accent = Color(0xFF6B8CEB)
-private val Orange = Color(0xFFF5A623)
+private val BrandOrange = Color(0xFFF5A623)
 
 class RegistrationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -152,7 +152,7 @@ fun RegistrationBody() {
                 modifier = Modifier
                     .size(28.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Orange)
+                    .background(BrandOrange)
             )
             Spacer(Modifier.width(10.dp))
             Text(
