@@ -21,6 +21,18 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".view.LoginActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".view.RegistrationActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".view.DashboardActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
