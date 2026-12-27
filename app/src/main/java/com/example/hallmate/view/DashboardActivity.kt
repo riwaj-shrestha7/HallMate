@@ -74,7 +74,7 @@ class DashboardActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            DashboardBody()
+            HallMateApp()
         }
     }
 }
