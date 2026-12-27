@@ -1,9 +1,11 @@
 package com.example.hallmate.repo
 
 import com.example.hallmate.model.UserModel
-import java.util.UUID
+import com.google.firebase.auth.FirebaseAuth
 
 class UserRepoImpl : UserRepo {
+
+    private val auth by lazy { FirebaseAuth.getInstance() }
 
     override fun login(
         email: String,
@@ -17,16 +19,11 @@ class UserRepoImpl : UserRepo {
         }
     }
 
-    override fun register(
-        email: String,
-        password: String,
-        callback: (Boolean, String, String?) -> Unit
-    ) {
-        if (email.isBlank() || password.isBlank()) {
-            callback(false, "Please fill all fields", null)
-        } else {
-            val userId = UUID.randomUUID().toString()
-            callback(true, "Registration successful", userId)
+    override fun register(email: String, password: String, callback: (Boolean, String, String?) -> Unit) {
+        if (email.isBlank() || password.isBlank()) return callback(false, "Please fill all fields", null)
+        auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener {
+            if (it.isSuccessful) callback(true, "Registration successful", auth.currentUser?.uid)
+            else callback(false, it.exception?.message ?: "Registration failed", null)
         }
     }
 
