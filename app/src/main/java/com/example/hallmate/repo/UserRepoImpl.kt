@@ -25,6 +25,14 @@ class UserRepoImpl : UserRepo {
         }
     }
 
+    override fun forgotPassword(email: String, callback: (Boolean, String) -> Unit) {
+        if (email.isBlank()) return callback(false, "Enter your email first")
+        auth.sendPasswordResetEmail(email.trim()).addOnCompleteListener {
+            if (it.isSuccessful) callback(true, "Check your email for the reset link")
+            else callback(false, it.exception?.message ?: "Could not send email")
+        }
+    }
+
     override fun addUserToDatabase(
         userId: String,
         model: UserModel,
