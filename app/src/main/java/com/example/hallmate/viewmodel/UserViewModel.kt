@@ -28,5 +28,9 @@ class UserViewModel(val repo: UserRepo) : ViewModel() {
         callback: (Boolean, String) -> Unit
     ) {
         repo.addUserToDatabase(userId, model, callback)
+
+        fun logout() {
+            repo.logout()
+        }
     }
 }

@@ -17,4 +17,5 @@ interface UserRepo {
         userId: String, model: UserModel,
         callback: (Boolean, String) -> Unit
     )
+    fun logout()
 }

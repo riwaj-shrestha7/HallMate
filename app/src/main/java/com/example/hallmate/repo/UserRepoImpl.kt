@@ -43,4 +43,8 @@ class UserRepoImpl : UserRepo {
             else callback(false, it.exception?.message ?: "Could not save user")
         }
     }
+
+    override fun logout() {
+        auth.signOut()
+    }
 }
