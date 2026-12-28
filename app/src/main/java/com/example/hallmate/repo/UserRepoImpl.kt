@@ -9,15 +9,11 @@ class UserRepoImpl : UserRepo {
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val ref by lazy { FirebaseDatabase.getInstance().getReference("users") }
 
-    override fun login(
-        email: String,
-        password: String,
-        callback: (Boolean, String) -> Unit
-    ) {
-        if (email.isBlank() || password.isBlank()) {
-            callback(false, "Please enter email and password")
-        } else {
-            callback(true, "Login successful")
+    override fun login(email: String, password: String, callback: (Boolean, String) -> Unit) {
+        if (email.isBlank() || password.isBlank()) return callback(false, "Please enter email and password")
+        auth.signInWithEmailAndPassword(email.trim(), password).addOnCompleteListener {
+            if (it.isSuccessful) callback(true, "Login successful")
+            else callback(false, it.exception?.message ?: "Login failed")
         }
     }
 
