@@ -2,10 +2,12 @@ package com.example.hallmate.repo
 
 import com.example.hallmate.model.UserModel
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
 
 class UserRepoImpl : UserRepo {
 
     private val auth by lazy { FirebaseAuth.getInstance() }
+    private val ref by lazy { FirebaseDatabase.getInstance().getReference("users") }
 
     override fun login(
         email: String,
@@ -32,6 +34,9 @@ class UserRepoImpl : UserRepo {
         model: UserModel,
         callback: (Boolean, String) -> Unit
     ) {
-        callback(true, "User saved successfully")
+        ref.child(userId).setValue(model).addOnCompleteListener {
+            if (it.isSuccessful) callback(true, "User saved successfully")
+            else callback(false, it.exception?.message ?: "Could not save user")
+        }
     }
 }
