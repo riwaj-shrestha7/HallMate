@@ -266,7 +266,11 @@ fun LoginBody() {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End
         ) {
-            TextButton(onClick = {}) {
+            TextButton(onClick = {
+                userViewModel.forgotPassword(email.trim()) { _, message ->
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                }
+            }) {
                 Text("Forgot password?", color = Color(0xFF6E8BE6))
             }
         }
