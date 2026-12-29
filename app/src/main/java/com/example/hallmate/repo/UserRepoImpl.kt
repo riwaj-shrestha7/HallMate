@@ -19,6 +19,7 @@ class UserRepoImpl : UserRepo {
 
     override fun register(email: String, password: String, callback: (Boolean, String, String?) -> Unit) {
         if (email.isBlank() || password.isBlank()) return callback(false, "Please fill all fields", null)
+        if (password.length < 6) return callback(false, "Password needs at least 6 characters", null)
         auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener {
             if (it.isSuccessful) callback(true, "Registration successful", auth.currentUser?.uid)
             else callback(false, it.exception?.message ?: "Registration failed", null)
