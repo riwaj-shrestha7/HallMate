@@ -70,6 +70,7 @@ fun LoginBody() {
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
 
     var visibility by remember { mutableStateOf(true) }
 
@@ -279,25 +280,24 @@ fun LoginBody() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 15.dp),
+            enabled = !loading,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFF6E8BE6),
                 contentColor = Color.White
             ),
             shape = RoundedCornerShape(size = 12.dp),
             onClick = {
-
+                loading = true
                 userViewModel.login(email, password) { success, message ->
+                    loading = false
+                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     if (success) {
-                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                        val intent = Intent(context, DashboardActivity::class.java)
-                        activity?.startActivity(intent)
+                        activity?.startActivity(Intent(context, DashboardActivity::class.java))
                         activity?.finish()
-                    } else {
-                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     }
                 }
             }) {
-            Text("Log in")
+            Text(if (loading) "Please wait..." else "Log in")
         }
 
         Spacer(modifier = Modifier.weight(1f))
