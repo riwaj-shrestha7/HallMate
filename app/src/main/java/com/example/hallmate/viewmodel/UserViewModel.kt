@@ -23,14 +23,15 @@ class UserViewModel(val repo: UserRepo) : ViewModel() {
     fun forgotPassword(email: String, callback: (Boolean, String) -> Unit) {
         repo.forgotPassword(email, callback)
     }
+
     fun addUserToDatabase(
         userId: String, model: UserModel,
         callback: (Boolean, String) -> Unit
     ) {
         repo.addUserToDatabase(userId, model, callback)
+    }
 
-        fun logout() {
-            repo.logout()
-        }
+    fun logout() {
+        repo.logout()
     }
 }
