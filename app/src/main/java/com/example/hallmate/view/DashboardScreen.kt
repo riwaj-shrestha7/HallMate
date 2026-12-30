@@ -9,6 +9,7 @@ import com.example.hallmate.model.Hall
 import com.example.hallmate.model.sampleHalls
 import com.example.hallmate.repo.UserRepoImpl
 import com.example.hallmate.viewmodel.UserViewModel
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun DashboardScreen(onHall: (Hall) -> Unit, onBrowse: () -> Unit) {
@@ -17,6 +18,7 @@ fun DashboardScreen(onHall: (Hall) -> Unit, onBrowse: () -> Unit) {
 
     Page("Find your perfect venue") {
         Text("Book beautiful halls for your special moments.")
+        Text("Logged in as ${FirebaseAuth.getInstance().currentUser?.email ?: ""}")
         Button(onClick = onBrowse) { Text("Browse all halls") }
         Text("Popular halls")
         HallCard(sampleHalls.first()) { onHall(sampleHalls.first()) }
