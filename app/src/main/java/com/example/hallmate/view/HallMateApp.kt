@@ -3,11 +3,7 @@ package com.example.hallmate.view
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,10 +29,10 @@ fun HallMateApp() {
             NavigationBar {
                 listOf(
                     "Home" to Icons.Default.Home,
-                    "Bookings" to Icons.Default.DateRange,
                     "Book Hall" to Icons.Default.Event,
                     "Saved" to Icons.Default.Bookmark,
-                    "Alerts" to Icons.Default.Notifications
+                    "Alerts" to Icons.Default.Notifications,
+                    "Reports" to Icons.Default.BarChart
                 ).forEach { (name, icon) ->
                     NavigationBarItem(screen == name, { screen = name },
                         icon = { Icon(icon, name) }, label = { Text(name) })
@@ -52,9 +48,9 @@ fun HallMateApp() {
                         val id = "HM-%05d".format(124 + bookings.size)
                         bookings.add(Booking(id, hall.name, event, date, "Pending"))
                         confirmationMsg = "Booking request submitted successfully!"
-                        screen = "Bookings"
+                        screen = "Reports"
                     }
-                    "Bookings" -> MyBookingsScreen(
+                    "Reports" -> ReportsScreen(
                         bookings = bookings,
                         confirmationMessage = confirmationMsg,
                         onDismissConfirmation = { confirmationMsg = null },
