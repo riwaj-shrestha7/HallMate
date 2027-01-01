@@ -41,7 +41,8 @@ fun HallMateApp() {
         }) { padding ->
             Box(Modifier.padding(padding)) {
                 when (screen) {
-                    "Home" -> DashboardScreen(open) { screen = "Book Hall" }
+                    "Home" -> DashboardScreen(open, onProfile = { screen = "Profile" }) { screen = "Book Hall" }
+                    "Profile" -> ProfileScreen()
                     "Book Hall" -> SearchScreen(open)
                     "Details" -> DetailsScreen(hall, onBack = { screen = "Home" }) { screen = "Request" }
                     "Request" -> BookingRequestScreen(hall) { event, date ->
