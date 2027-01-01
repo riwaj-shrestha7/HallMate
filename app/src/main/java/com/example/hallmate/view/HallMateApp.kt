@@ -41,7 +41,15 @@ fun HallMateApp() {
         }) { padding ->
             Box(Modifier.padding(padding)) {
                 when (screen) {
-                    "Home" -> DashboardScreen(open, onProfile = { screen = "Profile" }) { screen = "Book Hall" }
+                    "Home" -> DashboardScreen(
+                        open,
+                        onProfile = { screen = "Profile" },
+                        bookings = bookings,
+                        onStatus = { booking, status ->
+                            val i = bookings.indexOf(booking)
+                            if (i >= 0) bookings[i] = booking.copy(status = status)
+                        }
+                    ) { screen = "Book Hall" }
                     "Profile" -> ProfileScreen()
                     "Book Hall" -> SearchScreen(open)
                     "Details" -> DetailsScreen(hall, onBack = { screen = "Home" }) { screen = "Request" }
