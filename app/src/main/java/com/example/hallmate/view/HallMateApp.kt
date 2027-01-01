@@ -57,6 +57,7 @@ fun HallMateApp() {
                         onDismissConfirmation = { confirmationMsg = null },
                         onCancel = { bookings.remove(it) }
                     )
+                    "Saved" -> SavedScreen(open)
                     else -> Page(screen) { Text("Coming soon") }
                 }
             }
