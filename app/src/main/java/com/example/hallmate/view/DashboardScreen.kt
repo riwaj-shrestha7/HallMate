@@ -12,7 +12,7 @@ import com.example.hallmate.viewmodel.UserViewModel
 import com.google.firebase.auth.FirebaseAuth
 
 @Composable
-fun DashboardScreen(onHall: (Hall) -> Unit, onBrowse: () -> Unit) {
+fun DashboardScreen(onHall: (Hall) -> Unit, onProfile: () -> Unit = {}, onBrowse: () -> Unit) {
     val context = LocalContext.current
     val userViewModel = remember { UserViewModel(UserRepoImpl()) }
 
@@ -22,6 +22,7 @@ fun DashboardScreen(onHall: (Hall) -> Unit, onBrowse: () -> Unit) {
         Button(onClick = onBrowse) { Text("Browse all halls") }
         Text("Popular halls")
         HallCard(sampleHalls.first()) { onHall(sampleHalls.first()) }
+        OutlinedButton(onClick = onProfile) { Text("My profile") }
         OutlinedButton(onClick = {
             userViewModel.logout()
             context.startActivity(Intent(context, LoginActivity::class.java)
