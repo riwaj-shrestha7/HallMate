@@ -48,4 +48,20 @@ class UserRepoImpl : UserRepo {
     override fun logout() {
         auth.signOut()
     }
+    override fun getUserById(userId: String, callback: (Boolean, String, UserModel?) -> Unit) {
+        ref.child(userId).get().addOnCompleteListener {
+            if (it.isSuccessful) callback(true, "Profile loaded", it.result.getValue(UserModel::class.java))
+            else callback(false, it.exception?.message ?: "Could not load profile", null)
+        }
+    }
+
+    override fun editProfile(userId: String, model: UserModel, callback: (Boolean, String) -> Unit) {
+        val data = mapOf<String, Any>(
+            "firstName" to model.firstName, "lName" to model.lName, "phone" to model.phone
+        )
+        ref.child(userId).updateChildren(data).addOnCompleteListener {
+            if (it.isSuccessful) callback(true, "Profile updated")
+            else callback(false, it.exception?.message ?: "Update failed")
+        }
+    }
 }

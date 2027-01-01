@@ -34,4 +34,9 @@ class UserViewModel(val repo: UserRepo) : ViewModel() {
     fun logout() {
         repo.logout()
     }
+    fun getUserById(userId: String, callback: (Boolean, String, UserModel?) -> Unit) =
+        repo.getUserById(userId, callback)
+
+    fun editProfile(userId: String, model: UserModel, callback: (Boolean, String) -> Unit) =
+        repo.editProfile(userId, model, callback)
 }

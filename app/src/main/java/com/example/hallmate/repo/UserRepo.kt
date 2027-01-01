@@ -13,6 +13,9 @@ interface UserRepo {
         callback: (Boolean, String, String?) -> Unit
     )
 
+    fun getUserById(userId: String, callback: (Boolean, String, UserModel?) -> Unit)
+    fun editProfile(userId: String, model: UserModel, callback: (Boolean, String) -> Unit)
+
     fun addUserToDatabase(
         userId: String, model: UserModel,
         callback: (Boolean, String) -> Unit
