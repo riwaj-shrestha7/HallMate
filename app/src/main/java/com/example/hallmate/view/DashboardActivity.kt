@@ -1,650 +1,190 @@
 package com.example.hallmate.view
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Celebration
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Domain
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.HomeWork
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.DateRange
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.PersonOutline
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.hallmate.model.Booking
+import com.example.hallmate.model.Hall
+import com.example.hallmate.model.sampleHalls
+import com.example.hallmate.repo.UserRepoImpl
+import com.example.hallmate.viewmodel.UserViewModel
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
-class DashboardActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            HallMateApp()
-        }
-    }
-}
+private val Blue = Color(0xFFA9B8E8)
 
-@Composable
-fun DashboardBody() {
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedTab by remember { mutableIntStateOf(0) }
+private fun dateOf(text: String): Date? =
+    runCatching { SimpleDateFormat("d MMM yyyy", Locale.US).parse(text) }.getOrNull()
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .statusBarsPadding()
-                .padding(bottom = 90.dp)
-        ) {
-            // ---------- Header Bar ----------
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.HomeWork,
-                        contentDescription = null,
-                        tint = Color(0xFFEA580C),
-                        modifier = Modifier.size(32.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column {
-                        Text(
-                            text = buildAnnotatedString {
-                                withStyle(SpanStyle(color = Color(0xFFEA580C), fontWeight = FontWeight.Bold)) {
-                                    append("Hall")
-                                }
-                                withStyle(SpanStyle(color = Color(0xFF0F172A), fontWeight = FontWeight.Bold)) {
-                                    append("Mate")
-                                }
-                            },
-                            fontSize = 20.sp
-                        )
-                        Text(
-                            "Book • Celebrate • Remember",
-                            fontSize = 10.sp,
-                            color = Color(0xFF64748B)
-                        )
-                    }
-                }
+private fun priceOf(hallName: String): Int =
+    sampleHalls.find { it.name == hallName }?.price?.filter { it.isDigit() }?.toIntOrNull() ?: 0
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = {},
-                        modifier = Modifier
-                            .size(40.dp)
-                            .background(Color.White, CircleShape)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Notifications,
-                            contentDescription = "Notifications",
-                            tint = Color(0xFF0F172A)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF0F172A)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("R", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    }
-                }
-            }
-
-            // ---------- Welcome Hero Banner ----------
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    "Welcome back,",
-                    fontSize = 18.sp,
-                    color = Color(0xFF334155)
-                )
-                Text(
-                    "Riwaj Shrestha! 👋",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF0F172A)
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    "Find the perfect hall for your next event",
-                    fontSize = 14.sp,
-                    color = Color(0xFF64748B)
-                )
-            }
-
-            // ---------- Search Bar ----------
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
-                shape = RoundedCornerShape(30.dp),
-                color = Color.White,
-                shadowElevation = 2.dp
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = "Search",
-                        tint = Color(0xFF0F172A),
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    BasicTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        decorationBox = { innerTextField ->
-                            if (searchQuery.isEmpty()) {
-                                Text("Search event halls...", color = Color(0xFF94A3B8), fontSize = 14.sp)
-                            }
-                            innerTextField()
-                        }
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF0F172A))
-                            .clickable { },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowForward,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
-
-            // ---------- Report Section ----------
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F6FF)),
-                border = BorderStroke(1.dp, Color(0xFFDBEAFE))
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFF2563EB)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.BarChart,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                "Report",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                                color = Color(0xFF0F172A)
-                            )
-                        }
-
-                        TextButton(onClick = {}) {
-                            Text(
-                                "View Report",
-                                color = Color(0xFF1D4ED8),
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 13.sp
-                            )
-                            Icon(
-                                imageVector = Icons.Default.ArrowForward,
-                                contentDescription = null,
-                                tint = Color(0xFF1D4ED8),
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(width = 110.dp, height = 90.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFFCBD5E1)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Celebration,
-                                contentDescription = null,
-                                tint = Color(0xFF64748B),
-                                modifier = Modifier.size(40.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column {
-                            Text(
-                                "Grand Celebration Hall",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
-                                color = Color(0xFF0F172A)
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.LocationOn,
-                                    contentDescription = null,
-                                    tint = Color(0xFF2563EB),
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Kathmandu", fontSize = 12.sp, color = Color(0xFF475569))
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.CalendarToday,
-                                    contentDescription = null,
-                                    tint = Color(0xFF475569),
-                                    modifier = Modifier.size(12.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Dec 28, 2025 • 6:00 PM", fontSize = 12.sp, color = Color(0xFF475569))
-                            }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Color(0xFFDCFCE7))
-                                    .padding(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Default.CheckCircle,
-                                        contentDescription = null,
-                                        tint = Color(0xFF15803D),
-                                        modifier = Modifier.size(12.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        "Confirmed",
-                                        color = Color(0xFF15803D),
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 11.sp
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // ---------- Available Halls Section ----------
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 10.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFFDDD6FE)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Home,
-                                contentDescription = null,
-                                tint = Color(0xFF7C3AED),
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "Available Halls",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = Color(0xFF0F172A)
-                        )
-                    }
-
-                    TextButton(onClick = {}) {
-                        Text(
-                            "See All",
-                            color = Color(0xFF7C3AED),
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 13.sp
-                        )
-                        Icon(
-                            imageVector = Icons.Default.ArrowForward,
-                            contentDescription = null,
-                            tint = Color(0xFF7C3AED),
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    HallCard(
-                        modifier = Modifier.weight(1f),
-                        name = "Grand Celebration Hall",
-                        location = "Kathmandu",
-                        capacity = "500 People",
-                        price = "Rs. 50,000 / day",
-                        priceBg = Color(0xFFDCFCE7),
-                        priceText = Color(0xFF166534)
-                    )
-                    HallCard(
-                        modifier = Modifier.weight(1f),
-                        name = "Royal Banquet Hall",
-                        location = "Lalitpur",
-                        capacity = "300 People",
-                        price = "Rs. 35,000 / day",
-                        priceBg = Color(0xFFFEE2E2),
-                        priceText = Color(0xFF991B1B)
-                    )
-                }
-            }
-        }
-
-        // ---------- Bottom Navigation Bar ----------
-        Surface(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            shape = RoundedCornerShape(30.dp),
-            color = Color.White,
-            shadowElevation = 8.dp
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceAround,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BottomNavItem(
-                    icon = Icons.Default.Home,
-                    label = "Home",
-                    isSelected = selectedTab == 0,
-                    onClick = { selectedTab = 0 }
-                )
-                BottomNavItem(
-                    icon = Icons.Outlined.BookmarkBorder,
-                    label = "Saved Halls",
-                    isSelected = selectedTab == 1,
-                    onClick = { selectedTab = 1 }
-                )
-                BottomNavItem(
-                    icon = Icons.Outlined.DateRange,
-                    label = "Bookings",
-                    isSelected = selectedTab == 2,
-                    onClick = { selectedTab = 2 }
-                )
-                BottomNavItem(
-                    icon = Icons.Outlined.PersonOutline,
-                    label = "Profile",
-                    isSelected = selectedTab == 3,
-                    onClick = { selectedTab = 3 }
-                )
-            }
-        }
-    }
-}
+private fun lakh(amount: Int) = "%.1f".format(amount / 100000.0)
 
 @Composable
-private fun HallCard(
-    modifier: Modifier = Modifier,
-    name: String,
-    location: String,
-    capacity: String,
-    price: String,
-    priceBg: Color,
-    priceText: Color
+fun DashboardScreen(
+    onHall: (Hall) -> Unit,
+    onProfile: () -> Unit = {},
+    bookings: List<Booking> = emptyList(),
+    onStatus: (Booking, String) -> Unit = { _, _ -> },
+    onBrowse: () -> Unit
 ) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(110.dp)
-                    .background(Color(0xFFE2E8F0)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Domain,
-                    contentDescription = null,
-                    tint = Color(0xFF94A3B8),
-                    modifier = Modifier.size(48.dp)
-                )
+    val context = LocalContext.current
+    val userViewModel = remember { UserViewModel(UserRepoImpl()) }
+    val user = FirebaseAuth.getInstance().currentUser
+    var isAdmin by remember { mutableStateOf(false) }
 
-                IconButton(
-                    onClick = {},
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .size(32.dp)
-                        .background(Color.White, CircleShape)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.FavoriteBorder,
-                        contentDescription = "Favorite",
-                        tint = Color(0xFF0F172A),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+    LaunchedEffect(user?.uid) {
+        val uid = user?.uid ?: return@LaunchedEffect
+        FirebaseDatabase.getInstance().getReference("users").child(uid).child("role").get()
+            .addOnSuccessListener { isAdmin = it.value == "Admin" }
+    }
+
+    fun logout() {
+        userViewModel.logout()
+        context.startActivity(Intent(context, LoginActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+    }
+
+    if (isAdmin) {
+        Column(Modifier.fillMaxSize().background(Navy)) {
+            Row(Modifier.padding(horizontal = 16.dp)) {
+                TextButton(onClick = onProfile) { Text("My profile") }
+                TextButton(onClick = { logout() }) { Text("Logout") }
             }
-
-            Column(modifier = Modifier.padding(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.LocationOn,
-                        contentDescription = null,
-                        tint = Color(0xFF2563EB),
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(location, fontSize = 12.sp, color = Color(0xFF64748B))
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = Color(0xFF0F172A),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.People,
-                        contentDescription = null,
-                        tint = Color(0xFF64748B),
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(capacity, fontSize = 12.sp, color = Color(0xFF64748B))
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(priceBg)
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        price,
-                        color = priceText,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
-                    )
-                }
-            }
+            Box(Modifier.weight(1f)) { AdminContent(bookings, onStatus) }
+        }
+    } else {
+        Page("Find your perfect venue") {
+            Text("Book beautiful halls for your special moments.")
+            Text("Logged in as ${user?.email ?: ""}")
+            Button(onClick = onBrowse) { Text("Browse all halls") }
+            Text("Popular halls")
+            HallCard(sampleHalls.first()) { onHall(sampleHalls.first()) }
+            OutlinedButton(onClick = onProfile) { Text("My profile") }
+            OutlinedButton(onClick = { logout() }) { Text("Logout") }
         }
     }
 }
 
 @Composable
-private fun BottomNavItem(
-    icon: ImageVector,
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
+private fun AdminContent(bookings: List<Booking>, onStatus: (Booking, String) -> Unit) {
+    val approved = bookings.filter { it.status == "Approved" }
+    val monthKey = SimpleDateFormat("yyyy-MM", Locale.US)
+    val months = (5 downTo 0).map { back ->
+        val calendar = Calendar.getInstance().apply {
+            set(Calendar.DAY_OF_MONTH, 1)
+            add(Calendar.MONTH, -back)
+        }
+        val key = monthKey.format(calendar.time)
+        val total = approved
+            .filter { b -> dateOf(b.date)?.let { monthKey.format(it) } == key }
+            .sumOf { priceOf(it.hall) }
+        SimpleDateFormat("MMM", Locale.US).format(calendar.time) to total
+    }
+    val today = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+    }.time
+    val upcoming = bookings
+        .filter { b -> b.status != "Rejected" && dateOf(b.date)?.before(today) == false }
+        .sortedBy { dateOf(it.date) }
+    val booked = approved.map { it.hall }.distinct().size * 100 / sampleHalls.size
+
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 4.dp)
+        Modifier.fillMaxSize().background(Navy).verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = if (isSelected) Color(0xFF2563EB) else Color(0xFF64748B),
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            label,
-            fontSize = 11.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-            color = if (isSelected) Color(0xFF2563EB) else Color(0xFF64748B)
-        )
-        if (isSelected) {
-            Spacer(modifier = Modifier.height(2.dp))
-            Box(
-                modifier = Modifier
-                    .width(16.dp)
-                    .height(3.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color(0xFF2563EB))
-            )
+        Row {
+            Text("Hall", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("Mate", color = Orange, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
+        Text("Dashboard", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(SimpleDateFormat("EEEE, d MMMM yyyy", Locale.US).format(Date()), color = Blue)
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Stat("Revenue (${months.last().first})", "NPR ${lakh(months.last().second)} lakh", Modifier.weight(1f))
+            Stat("Bookings", "${bookings.size}", Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Stat("Pending", "${bookings.count { it.status == "Pending" }}", Modifier.weight(1f))
+            Stat("Halls booked", "$booked%", Modifier.weight(1f))
+        }
+
+        Panel {
+            Text("Monthly revenue (NPR lakh)", color = Color.White, fontWeight = FontWeight.Bold)
+            val max = months.maxOf { it.second }.coerceAtLeast(1)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                months.forEachIndexed { index, (name, total) ->
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(lakh(total), color = Color.White, fontSize = 12.sp)
+                        Box(
+                            Modifier.width(28.dp).height((2 + 70 * total / max).dp)
+                                .background(if (index == 5) Orange else Blue)
+                        )
+                        Text(name, color = Color.White, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+
+        Panel {
+            Text("Upcoming events", color = Color.White, fontWeight = FontWeight.Bold)
+            if (upcoming.isEmpty()) Text("No upcoming events.", color = Blue)
+            upcoming.forEach { booking ->
+                HorizontalDivider(color = Blue.copy(alpha = 0.2f))
+                Text("${booking.event} • ${booking.hall}", color = Color.White)
+                Text("${booking.date}  •  ${booking.status}", color = Blue, fontSize = 13.sp)
+                if (booking.status == "Pending") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { onStatus(booking, "Approved") },
+                            colors = ButtonDefaults.buttonColors(containerColor = Orange)
+                        ) { Text("Approve") }
+                        OutlinedButton(onClick = { onStatus(booking, "Rejected") }) {
+                            Text("Reject", color = Color.White)
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 800)
 @Composable
-fun DashboardPreview() {
-    DashboardBody()
+private fun Stat(label: String, value: String, modifier: Modifier) {
+    Panel(modifier) {
+        Text(label, color = Blue, fontSize = 13.sp)
+        Text(value, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = CardNavy),
+        border = BorderStroke(1.dp, Blue.copy(alpha = 0.2f))
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    }
 }
